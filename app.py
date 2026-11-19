@@ -12,7 +12,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="SectionQuest",
-    page_icon="📐",
+    page_icon="ðŸ“",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -24,8 +24,38 @@ LOGO_B64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
 st.markdown(
     """
     <style>
-      .stApp {
-        background: #ffffff;
+      :root {
+        --sq-page: #ffffff;
+        --sq-surface: #ffffff;
+        --sq-sidebar: #eef2f6;
+        --sq-text: #0f172a;
+        --sq-muted: #475569;
+        --sq-border: #cbd5e1;
+        --sq-primary: #005ea8;
+        --sq-primary-dark: #004578;
+        --sq-focus: #f59e0b;
+        --sq-info-bg: #e8f2ff;
+        --sq-info-text: #0b4f79;
+        --sq-success-bg: #ecfdf3;
+        --sq-success-text: #14532d;
+        --sq-warning-bg: #fff7e6;
+        --sq-warning-text: #78350f;
+        --sq-error-bg: #fff1f2;
+        --sq-error-text: #881337;
+      }
+
+      /* Lock the application to a readable light palette, even when the
+         computer, browser or Streamlit installation prefers a dark theme. */
+      html, body, [data-testid="stAppViewContainer"], .stApp {
+        color-scheme: light !important;
+        background: var(--sq-page) !important;
+        color: var(--sq-text) !important;
+      }
+
+      [data-testid="stAppViewContainer"] > .main,
+      [data-testid="stMain"],
+      .main {
+        background: var(--sq-page) !important;
       }
 
       .block-container {
@@ -34,29 +64,271 @@ st.markdown(
         padding-bottom: 2.2rem;
       }
 
+      /* Default body copy and headings. */
+      .stApp p, .stApp li, .stApp label, .stApp span,
+      .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+      .stApp h5, .stApp h6,
+      [data-testid="stMarkdownContainer"],
+      [data-testid="stCaptionContainer"] {
+        color: var(--sq-text);
+      }
+
+      .stApp a {
+        color: #005ea8 !important;
+        text-decoration-color: #005ea8 !important;
+      }
+
+      .stApp a:hover {
+        color: #004578 !important;
+      }
+
       [data-testid="stSidebar"] {
-        background: #eef1f5;
-        border-right: 1px solid #dde2e8;
+        background: var(--sq-sidebar) !important;
+        border-right: 1px solid var(--sq-border) !important;
+      }
+
+      [data-testid="stSidebar"] > div,
+      [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+        background: transparent !important;
       }
 
       [data-testid="stSidebar"] .block-container {
         padding-top: 3.2rem;
       }
 
+      [data-testid="stSidebar"] p,
+      [data-testid="stSidebar"] label,
+      [data-testid="stSidebar"] span,
+      [data-testid="stSidebar"] h1,
+      [data-testid="stSidebar"] h2,
+      [data-testid="stSidebar"] h3,
+      [data-testid="stSidebar"] h4 {
+        color: var(--sq-text) !important;
+      }
+
       header[data-testid="stHeader"] {
-        background: transparent;
+        background: rgba(255, 255, 255, 0.96) !important;
+      }
+
+      [data-testid="stToolbar"], [data-testid="stDecoration"] {
+        color: var(--sq-text) !important;
       }
 
       #MainMenu, footer {
         visibility: hidden;
       }
 
+      /* Form controls: do not inherit dark OS/browser colours. */
+      div[data-baseweb="input"],
+      div[data-baseweb="base-input"],
+      div[data-baseweb="select"] > div,
+      div[data-baseweb="textarea"],
+      [data-testid="stNumberInput"] input,
+      [data-testid="stTextInput"] input,
+      [data-testid="stTextArea"] textarea,
+      [data-testid="stDateInput"] input,
+      [data-testid="stTimeInput"] input {
+        background: #ffffff !important;
+        color: var(--sq-text) !important;
+        border-color: #94a3b8 !important;
+        -webkit-text-fill-color: var(--sq-text) !important;
+        opacity: 1 !important;
+      }
+
+      input::placeholder, textarea::placeholder {
+        color: #64748b !important;
+        opacity: 1 !important;
+      }
+
+      input:-webkit-autofill,
+      input:-webkit-autofill:hover,
+      input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+        -webkit-text-fill-color: var(--sq-text) !important;
+      }
+
+      [data-testid="stNumberInput"] label,
+      [data-testid="stTextInput"] label,
+      [data-testid="stSelectbox"] label,
+      [data-testid="stRadio"] label {
+        color: var(--sq-text) !important;
+        font-weight: 700;
+      }
+
+      [data-testid="stNumberInput"] button {
+        background: #f1f5f9 !important;
+        color: var(--sq-text) !important;
+        border-color: #94a3b8 !important;
+      }
+
+      [data-testid="stNumberInput"] button svg,
+      div[data-baseweb="select"] svg {
+        fill: var(--sq-text) !important;
+        color: var(--sq-text) !important;
+      }
+
+      /* Select menus are rendered in a portal outside the main app tree. */
+      [data-baseweb="popover"],
+      [data-baseweb="menu"],
+      [role="listbox"],
+      [role="option"] {
+        background: #ffffff !important;
+        color: var(--sq-text) !important;
+      }
+
+      [role="option"]:hover,
+      [role="option"][aria-selected="true"] {
+        background: #dbeafe !important;
+        color: #0b3a66 !important;
+      }
+
+      [role="option"] span,
+      [data-baseweb="popover"] span {
+        color: inherit !important;
+      }
+
+      [data-testid="stRadio"] [role="radiogroup"] label {
+        background: transparent !important;
+        color: var(--sq-text) !important;
+      }
+
+      [data-testid="stRadio"] [role="radio"] {
+        border-color: #64748b !important;
+        background: #ffffff !important;
+      }
+
+      [data-testid="stRadio"] [role="radio"][aria-checked="true"] {
+        border-color: var(--sq-primary) !important;
+        background: var(--sq-primary) !important;
+      }
+
+      /* Tabs. */
+      [data-baseweb="tab-list"] {
+        background: #f8fafc !important;
+        border-bottom: 1px solid var(--sq-border) !important;
+      }
+
+      button[data-baseweb="tab"] {
+        background: transparent !important;
+        color: #334155 !important;
+      }
+
+      button[data-baseweb="tab"] p,
+      button[data-baseweb="tab"] span {
+        color: inherit !important;
+      }
+
+      button[data-baseweb="tab"][aria-selected="true"] {
+        color: var(--sq-primary-dark) !important;
+        font-weight: 700 !important;
+      }
+
+      [data-baseweb="tab-highlight"] {
+        background: var(--sq-primary) !important;
+      }
+
+      /* Buttons retain explicit contrast in all Streamlit themes. */
+      .stButton > button,
+      .stDownloadButton > button,
+      button[kind="secondary"] {
+        min-height: 2.45rem;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        color: #0f3f67 !important;
+        border: 1px solid #005ea8 !important;
+        font-weight: 700 !important;
+      }
+
+      .stButton > button p,
+      .stButton > button span,
+      .stDownloadButton > button p,
+      .stDownloadButton > button span {
+        color: inherit !important;
+      }
+
+      .stButton > button:hover,
+      .stDownloadButton > button:hover,
+      button[kind="secondary"]:hover {
+        background: #e8f2ff !important;
+        color: #003f6b !important;
+        border-color: #003f6b !important;
+      }
+
+      .stButton > button[kind="primary"],
+      button[kind="primary"] {
+        background: var(--sq-primary) !important;
+        color: #ffffff !important;
+        border: 1px solid var(--sq-primary) !important;
+      }
+
+      .stButton > button[kind="primary"]:hover,
+      button[kind="primary"]:hover {
+        background: var(--sq-primary-dark) !important;
+        color: #ffffff !important;
+        border-color: var(--sq-primary-dark) !important;
+      }
+
+      button:disabled, input:disabled,
+      [aria-disabled="true"] {
+        opacity: 1 !important;
+      }
+
+      button:disabled {
+        background: #e2e8f0 !important;
+        color: #475569 !important;
+        border-color: #94a3b8 !important;
+      }
+
+      input:disabled {
+        background: #f1f5f9 !important;
+        color: #475569 !important;
+        -webkit-text-fill-color: #475569 !important;
+      }
+
+      /* Visible keyboard focus independent of browser defaults. */
+      button:focus-visible, input:focus-visible, textarea:focus-visible,
+      [role="radio"]:focus-visible, [role="option"]:focus-visible,
+      [data-baseweb="select"] > div:focus-within {
+        outline: 3px solid var(--sq-focus) !important;
+        outline-offset: 2px !important;
+        box-shadow: none !important;
+      }
+
+      /* Streamlit status messages.  Text remains readable even if Streamlit
+         changes the icon or message variant styling in a later release. */
+      div[data-testid="stAlert"],
+      div[role="alert"] {
+        background: #f1f5f9 !important;
+        color: var(--sq-text) !important;
+        border: 1px solid #94a3b8 !important;
+        border-left: 5px solid var(--sq-primary) !important;
+        border-radius: 8px !important;
+      }
+
+      div[data-testid="stAlert"] p,
+      div[data-testid="stAlert"] span,
+      div[role="alert"] p,
+      div[role="alert"] span {
+        color: var(--sq-text) !important;
+      }
+
+      /* Mathematics and horizontal rules. */
+      .katex, .katex *, .MathJax, .MathJax * {
+        color: var(--sq-text) !important;
+      }
+
+      hr {
+        border-color: var(--sq-border) !important;
+      }
+
+      /* App-specific layout and cards. */
       .app-header {
         display: grid;
         grid-template-columns: 230px 1fr 190px;
         gap: 24px;
         align-items: center;
         padding: 16px 10px 20px;
+        background: var(--sq-surface);
       }
 
       .app-header-logo {
@@ -75,48 +347,63 @@ st.markdown(
         margin: 0;
         font-size: 34px;
         line-height: 1.05;
-        color: #0f172a;
+        color: var(--sq-text) !important;
       }
 
       .app-header-title p {
         margin: 7px 0 0;
-        color: #334155;
+        color: #334155 !important;
         line-height: 1.45;
         font-size: 15px;
       }
 
       .app-header-author {
         text-align: right;
-        color: #334155;
+        color: #334155 !important;
         font-size: 13px;
         line-height: 1.5;
       }
 
+      .app-header-author b {
+        color: var(--sq-text) !important;
+      }
+
       .app-divider {
         height: 1px;
-        background: #d9dee5;
+        background: #cbd5e1;
         margin: 2px 0 18px;
       }
 
-      .info-banner {
-        background: #e8f2ff;
-        border-radius: 10px;
-        padding: 13px 15px;
-        color: #0f4c81;
-        margin: 8px 0 16px;
+      .info-banner, .practice-hint {
+        background: var(--sq-info-bg) !important;
+        border: 1px solid #93c5fd;
+        border-left: 5px solid #2563eb;
+        border-radius: 9px;
+        padding: 11px 13px;
+        color: var(--sq-info-text) !important;
+        margin: 8px 0 12px;
+      }
+
+      .info-banner *, .practice-hint * {
+        color: var(--sq-info-text) !important;
       }
 
       .problem-meta {
-        color: #64748b;
+        color: #475569 !important;
         font-size: 13px;
         margin: 6px 0 14px;
       }
 
-      .summary-card {
-        border: 1px solid #dfe4ea;
+      .summary-card, .dimension-card, .solution-box {
+        border: 1px solid var(--sq-border);
         border-radius: 10px;
+        background: var(--sq-surface) !important;
+        color: var(--sq-text) !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      }
+
+      .summary-card {
         padding: 14px 16px;
-        background: #ffffff;
       }
 
       .summary-card h4 {
@@ -124,54 +411,43 @@ st.markdown(
       }
 
       .dimension-card {
-        border: 1px solid #dfe4ea;
-        border-radius: 10px;
         padding: 12px 14px;
         margin-bottom: 10px;
-        background: #ffffff;
-      }
-
-      .practice-hint {
-        background: #e8f2ff;
-        border-radius: 9px;
-        padding: 11px 13px;
-        color: #0f4c81;
-        margin: 8px 0 12px;
-      }
-
-      .hole-note {
-        background: #fff1f2;
-        border: 1px solid #fecdd3;
-        border-radius: 9px;
-        padding: 10px 12px;
-        color: #9f1239;
-        margin: 8px 0 12px;
       }
 
       .solution-box {
-        border: 1px solid #dfe4ea;
-        border-radius: 10px;
         padding: 14px 16px;
         margin-bottom: 12px;
       }
 
+      .summary-card *, .dimension-card *, .solution-box * {
+        color: var(--sq-text);
+      }
+
+      .hole-note {
+        background: var(--sq-error-bg) !important;
+        border: 1px solid #fda4af;
+        border-left: 5px solid #be123c;
+        border-radius: 9px;
+        padding: 10px 12px;
+        color: var(--sq-error-text) !important;
+        margin: 8px 0 12px;
+      }
+
+      .hole-note * {
+        color: var(--sq-error-text) !important;
+      }
+
       .skill-note {
-        color: #7c8798;
+        color: #475569 !important;
         font-size: 13px;
         margin-top: 10px;
       }
 
       .badge-line {
+        color: var(--sq-text) !important;
         font-size: 14px;
         line-height: 1.8;
-      }
-
-      div[data-testid="stNumberInput"] label {
-        font-weight: 700;
-      }
-
-      button[kind="primary"] {
-        border-radius: 8px;
       }
 
       @media (max-width: 980px) {
@@ -397,87 +673,141 @@ def solve(parts: List[Part]) -> Dict:
 def draw_problem(problem: Tuple, solution: Dict):
     _, _, _, xmax, ymax, parts = problem
 
-    fig, axis = plt.subplots(figsize=(7.2, 4.9))
-    axis.set_aspect("equal")
-    axis.set_xlim(0, xmax)
-    axis.set_ylim(0, ymax)
-    axis.set_xlabel("x (mm)")
-    axis.set_ylabel("y (mm)")
-    axis.grid(True, linewidth=0.35, alpha=0.35)
-    axis.axhline(0, linewidth=1.2)
-    axis.axvline(0, linewidth=1.2)
+    # Set every visible plot colour explicitly so diagrams do not inherit a
+    # dark/custom Matplotlib style from the host computer.
+    figure_bg = "#ffffff"
+    axes_bg = "#ffffff"
+    text_colour = "#0f172a"
+    grid_colour = "#cbd5e1"
+    section_fill = "#dbeafe"
+    section_edge = "#0f3f67"
+    hole_edge = "#9f1239"
+    centroid_colour = "#c2410c"
 
-    for index, part in enumerate(parts, start=1):
-        if part.kind == "rect":
-            patch = Rectangle(
-                (part.x, part.y),
-                part.b,
-                part.h,
-                facecolor="0.88",
-                edgecolor="black",
-                linewidth=2,
-            )
-            axis.add_patch(patch)
-            axis.text(
-                part.x + part.b / 2,
-                part.y + part.h / 2,
-                str(index),
-                ha="center",
-                va="center",
-                weight="bold",
-            )
-            axis.annotate(
-                f"b = {part.b:g} mm",
-                (part.x + part.b / 2, part.y - 8),
-                ha="center",
-            )
-            axis.annotate(
-                f"h = {part.h:g} mm",
-                (part.x - 8, part.y + part.h / 2),
-                ha="right",
-                va="center",
-                rotation=90,
-            )
-        else:
-            patch = Circle(
-                (part.x, part.y),
-                part.r,
-                facecolor="white",
-                edgecolor="black",
-                linewidth=2,
-                hatch="//",
-            )
-            axis.add_patch(patch)
-            axis.text(
-                part.x,
-                part.y,
-                str(index),
-                ha="center",
-                va="center",
-                weight="bold",
-            )
-            axis.annotate(
-                f"r = {part.r:g} mm",
-                (part.x + part.r + 5, part.y),
-                va="center",
-            )
+    with plt.rc_context(
+        {
+            "figure.facecolor": figure_bg,
+            "savefig.facecolor": figure_bg,
+            "axes.facecolor": axes_bg,
+            "axes.edgecolor": text_colour,
+            "axes.labelcolor": text_colour,
+            "axes.titlecolor": text_colour,
+            "xtick.color": text_colour,
+            "ytick.color": text_colour,
+            "text.color": text_colour,
+            "font.size": 10.0,
+        }
+    ):
+        fig, axis = plt.subplots(figsize=(7.2, 4.9))
+        fig.patch.set_facecolor(figure_bg)
+        axis.set_facecolor(axes_bg)
+        axis.set_aspect("equal")
+        axis.set_xlim(0, xmax)
+        axis.set_ylim(0, ymax)
+        axis.set_xlabel("x (mm)", color=text_colour)
+        axis.set_ylabel("y (mm)", color=text_colour)
+        axis.tick_params(axis="both", colors=text_colour)
+        axis.grid(
+            True,
+            linewidth=0.6,
+            alpha=0.85,
+            color=grid_colour,
+            zorder=0,
+        )
+        axis.axhline(0, linewidth=1.2, color=text_colour, zorder=1)
+        axis.axvline(0, linewidth=1.2, color=text_colour, zorder=1)
 
-    axis.plot(
-        solution["xbar"],
-        solution["ybar"],
-        marker="+",
-        markersize=15,
-        markeredgewidth=2.5,
-    )
-    axis.annotate(
-        "Composite centroid",
-        (solution["xbar"], solution["ybar"]),
-        xytext=(8, 10),
-        textcoords="offset points",
-        weight="bold",
-    )
-    axis.set_title("Given cross-section — origin O(0,0) is at the lower-left")
-    return fig
+        for spine in axis.spines.values():
+            spine.set_color(text_colour)
+
+        for index, part in enumerate(parts, start=1):
+            if part.kind == "rect":
+                patch = Rectangle(
+                    (part.x, part.y),
+                    part.b,
+                    part.h,
+                    facecolor=section_fill,
+                    edgecolor=section_edge,
+                    linewidth=2,
+                    zorder=2,
+                )
+                axis.add_patch(patch)
+                axis.text(
+                    part.x + part.b / 2,
+                    part.y + part.h / 2,
+                    str(index),
+                    ha="center",
+                    va="center",
+                    weight="bold",
+                    color=text_colour,
+                    zorder=3,
+                )
+                axis.annotate(
+                    f"b = {part.b:g} mm",
+                    (part.x + part.b / 2, part.y - 8),
+                    ha="center",
+                    color=text_colour,
+                )
+                axis.annotate(
+                    f"h = {part.h:g} mm",
+                    (part.x - 8, part.y + part.h / 2),
+                    ha="right",
+                    va="center",
+                    rotation=90,
+                    color=text_colour,
+                )
+            else:
+                patch = Circle(
+                    (part.x, part.y),
+                    part.r,
+                    facecolor=figure_bg,
+                    edgecolor=hole_edge,
+                    linewidth=2,
+                    hatch="//",
+                    zorder=2,
+                )
+                axis.add_patch(patch)
+                axis.text(
+                    part.x,
+                    part.y,
+                    str(index),
+                    ha="center",
+                    va="center",
+                    weight="bold",
+                    color=hole_edge,
+                    zorder=3,
+                )
+                axis.annotate(
+                    f"r = {part.r:g} mm",
+                    (part.x + part.r + 5, part.y),
+                    va="center",
+                    color=hole_edge,
+                )
+
+        axis.plot(
+            solution["xbar"],
+            solution["ybar"],
+            marker="+",
+            markersize=15,
+            markeredgewidth=2.5,
+            color=centroid_colour,
+            zorder=4,
+        )
+        axis.annotate(
+            "Composite centroid",
+            (solution["xbar"], solution["ybar"]),
+            xytext=(8, 10),
+            textcoords="offset points",
+            weight="bold",
+            color=centroid_colour,
+        )
+        axis.set_title(
+            "Given cross-section\norigin O(0,0) is at the lower-left",
+            color=text_colour,
+            pad=10,
+        )
+        fig.tight_layout(pad=1.2)
+        return fig
 
 
 def close_enough(user_value: float, correct_value: float, tolerance: float = 0.01) -> bool:
@@ -603,13 +933,13 @@ st.sidebar.caption("XP")
 st.sidebar.markdown(f"## {st.session_state.xp}")
 
 if st.session_state.xp >= 180:
-    badges = "🏆 Mastery"
+    badges = "ðŸ† Mastery"
 elif st.session_state.xp >= 120:
-    badges = "⭐ Excellent"
+    badges = "â­ Excellent"
 elif st.session_state.xp >= 60:
-    badges = "✅ Good"
+    badges = "âœ… Good"
 elif st.session_state.xp > 0:
-    badges = "🛠 Developing"
+    badges = "ðŸ›  Developing"
 else:
     badges = "None yet"
 
@@ -652,7 +982,7 @@ with problem_col:
     )
     st.write(description)
 
-    if st.button("↻ Reset this problem"):
+    if st.button("â†» Reset this problem"):
         keys_to_remove = [
             key
             for key in list(st.session_state.keys())
@@ -665,7 +995,7 @@ with problem_col:
 
 with diagram_col:
     st.markdown("**Current cross-section**")
-    st.pyplot(draw_problem(problem, solution), use_container_width=True)
+    st.pyplot(draw_problem(problem, solution), width="stretch")
 
 st.markdown('<div class="app-divider"></div>', unsafe_allow_html=True)
 
@@ -674,7 +1004,7 @@ tab_problem, tab_parts, tab_centroid, tab_inertia, tab_solution = st.tabs(
         "1. Problem",
         "2. Part areas & centroids",
         "3. Composite centroid",
-        "4. Iₓ and Iᵧ",
+        "4. Iâ‚“ and Iáµ§",
         "5. Solution",
     ]
 )
@@ -698,7 +1028,7 @@ with tab_problem:
             )
 
         st.markdown("### Given cross-section")
-        st.pyplot(draw_problem(problem, solution), use_container_width=True)
+        st.pyplot(draw_problem(problem, solution), width="stretch")
 
     with right:
         st.markdown("## Problem summary")
@@ -712,7 +1042,7 @@ with tab_problem:
             "- part areas and centroids\n"
             "- composite centroid\n"
             "- local second moments\n"
-            "- final centroidal Iₓ and Iᵧ"
+            "- final centroidal Iâ‚“ and Iáµ§"
         )
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -732,7 +1062,7 @@ with tab_problem:
                 )
                 st.markdown(
                     '<span style="color:#9f1239;font-weight:700;">'
-                    'Hole: use negative A, Iₓ,c and Iᵧ,c.</span>',
+                    'Hole: use negative A, Iâ‚“,c and Iáµ§,c.</span>',
                     unsafe_allow_html=True,
                 )
             st.markdown("</div>", unsafe_allow_html=True)
@@ -776,7 +1106,7 @@ with tab_parts:
         input_col_1, input_col_2, input_col_3 = st.columns(3)
         with input_col_1:
             user_area = st.number_input(
-                "Aᵢ (mm²)",
+                "Aáµ¢ (mmÂ²)",
                 value=0.0,
                 step=1.0,
                 format="%.3f",
@@ -784,7 +1114,7 @@ with tab_parts:
             )
         with input_col_2:
             user_x = st.number_input(
-                "xᵢ (mm)",
+                "xáµ¢ (mm)",
                 value=0.0,
                 step=1.0,
                 format="%.3f",
@@ -792,7 +1122,7 @@ with tab_parts:
             )
         with input_col_3:
             user_y = st.number_input(
-                "yᵢ (mm)",
+                "yáµ¢ (mm)",
                 value=0.0,
                 step=1.0,
                 format="%.3f",
@@ -813,9 +1143,9 @@ with tab_parts:
             else:
                 st.warning(
                     f"Check the substitutions. Expected "
-                    f"Aᵢ = {row['A']:.3f} mm², "
-                    f"xᵢ = {row['x']:.3f} mm and "
-                    f"yᵢ = {row['y']:.3f} mm."
+                    f"Aáµ¢ = {row['A']:.3f} mmÂ², "
+                    f"xáµ¢ = {row['x']:.3f} mm and "
+                    f"yáµ¢ = {row['y']:.3f} mm."
                 )
 
         st.markdown("---")
@@ -829,7 +1159,7 @@ with tab_centroid:
             """
             <div class="info-banner">
               Use signed areas. A circular hole contributes negative A,
-              negative A·x and negative A·y.
+              negative AÂ·x and negative AÂ·y.
             </div>
             """,
             unsafe_allow_html=True,
@@ -845,9 +1175,9 @@ with tab_centroid:
         st.markdown(
             f"""
             <div class="practice-hint">
-              Use ΣA = <b>{solution['A']:.3f} mm²</b>,
-              Σ(Aᵢxᵢ) = <b>{solution['Ax']:.3f} mm³</b> and
-              Σ(Aᵢyᵢ) = <b>{solution['Ay']:.3f} mm³</b>.
+              Use Î£A = <b>{solution['A']:.3f} mmÂ²</b>,
+              Î£(Aáµ¢xáµ¢) = <b>{solution['Ax']:.3f} mmÂ³</b> and
+              Î£(Aáµ¢yáµ¢) = <b>{solution['Ay']:.3f} mmÂ³</b>.
             </div>
             """,
             unsafe_allow_html=True,
@@ -856,7 +1186,7 @@ with tab_centroid:
     input_col_1, input_col_2 = st.columns(2)
     with input_col_1:
         user_xbar = st.number_input(
-            "Composite x̄ (mm)",
+            "Composite xÌ„ (mm)",
             value=0.0,
             step=1.0,
             format="%.3f",
@@ -864,7 +1194,7 @@ with tab_centroid:
         )
     with input_col_2:
         user_ybar = st.number_input(
-            "Composite ȳ (mm)",
+            "Composite È³ (mm)",
             value=0.0,
             step=1.0,
             format="%.3f",
@@ -895,9 +1225,9 @@ with tab_inertia:
         st.markdown(
             """
             <div class="info-banner">
-              For Iₓ, cube the vertical dimension and use vertical offset
-              (yᵢ − ȳ). For Iᵧ, cube the horizontal dimension and use horizontal
-              offset (xᵢ − x̄).
+              For Iâ‚“, cube the vertical dimension and use vertical offset
+              (yáµ¢ âˆ’ È³). For Iáµ§, cube the horizontal dimension and use horizontal
+              offset (xáµ¢ âˆ’ xÌ„).
             </div>
             """,
             unsafe_allow_html=True,
@@ -917,8 +1247,8 @@ with tab_inertia:
                 st.markdown(
                     f"""
                     <div class="practice-hint">
-                      For Iₓ,c use b = {part.b:g} mm and h = {part.h:g} mm.<br>
-                      For Iᵧ,c use h = {part.h:g} mm and b = {part.b:g} mm.
+                      For Iâ‚“,c use b = {part.b:g} mm and h = {part.h:g} mm.<br>
+                      For Iáµ§,c use h = {part.h:g} mm and b = {part.b:g} mm.
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -962,7 +1292,7 @@ with tab_inertia:
         local_col_1, local_col_2 = st.columns(2)
         with local_col_1:
             user_ixc = st.number_input(
-                "Iₓ,c (mm⁴)",
+                "Iâ‚“,c (mmâ´)",
                 value=0.0,
                 step=1.0,
                 format="%.3f",
@@ -970,7 +1300,7 @@ with tab_inertia:
             )
         with local_col_2:
             user_iyc = st.number_input(
-                "Iᵧ,c (mm⁴)",
+                "Iáµ§,c (mmâ´)",
                 value=0.0,
                 step=1.0,
                 format="%.3f",
@@ -978,7 +1308,7 @@ with tab_inertia:
             )
 
         if st.button(
-            f"Check local inertias — Part {index}",
+            f"Check local inertias â€” Part {index}",
             key=f"L{level_number}_check_local_{index}",
         ):
             if (
@@ -989,8 +1319,8 @@ with tab_inertia:
                 award_xp(f"L{level_number}_local_{index}", 15)
             else:
                 st.warning(
-                    f"Expected Iₓ,c = {row['Ixc']:.3f} mm⁴ and "
-                    f"Iᵧ,c = {row['Iyc']:.3f} mm⁴."
+                    f"Expected Iâ‚“,c = {row['Ixc']:.3f} mmâ´ and "
+                    f"Iáµ§,c = {row['Iyc']:.3f} mmâ´."
                 )
 
         if activity == "Practice":
@@ -1030,7 +1360,7 @@ with tab_inertia:
     final_col_1, final_col_2 = st.columns(2)
     with final_col_1:
         user_ix = st.number_input(
-            "Final Iₓ (mm⁴)",
+            "Final Iâ‚“ (mmâ´)",
             value=0.0,
             step=1.0,
             format="%.3f",
@@ -1038,7 +1368,7 @@ with tab_inertia:
         )
     with final_col_2:
         user_iy = st.number_input(
-            "Final Iᵧ (mm⁴)",
+            "Final Iáµ§ (mmâ´)",
             value=0.0,
             step=1.0,
             format="%.3f",
@@ -1046,7 +1376,7 @@ with tab_inertia:
         )
 
     if st.button(
-        "Check final Iₓ and Iᵧ",
+        "Check final Iâ‚“ and Iáµ§",
         type="primary",
         key=f"L{level_number}_check_final",
     ):
